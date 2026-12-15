@@ -2,8 +2,8 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://visitishan.github.io',
-  base: '/ishanjain-portfolio',
+  site: 'https://ishanja.in',
+  base: '/',
   output: 'static',
   vite: {
     plugins: [tailwindcss()],
