@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../utils/url';
+
+const sparks = (await getCollection('sparks')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const categories = ['All', 'Ideas', 'Milestones', 'Engineering & AI', 'Archive'] as const;
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<BaseLayout
+  title="Sparks — Ishan Jain"
+  description="Ideas, career milestones, and what Ishan Jain is building and thinking about lately."
+>
+  <header class="max-w-2xl pb-8 border-b border-[#ecece8] dark:border-[#222624]">
+    <span class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">Sparks</span>
+    <h1 class="mt-2 font-display text-4xl sm:text-5xl tracking-tight text-[#111111] dark:text-[#ecece8]">
+      Ideas, Milestones &amp; Writings
+    </h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-[#555550] dark:text-[#9a9b95]">
+      What I'm building, thinking about, and learning lately — from early ideas to career checkpoints.
+    </p>
+  </header>
+
+  <!-- Filter + View Toggle Bar -->
+  <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap items-center gap-5 text-sm" role="group" aria-label="Filter sparks by category">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          data-spark-filter={cat}
+          class:list={[
+            'pb-1 transition-colors cursor-pointer',
+            idx === 0
+              ? 'font-medium text-[#265445] border-b border-[#265445] dark:text-[#6ca68e] dark:border-[#6ca68e]'
+              : 'text-[#666660] hover:text-[#111111] dark:text-[#8f918b] dark:hover:text-[#ecece8]',
+          ]}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <div class="inline-flex self-start items-center gap-1 rounded-lg border border-[#e5e5e0] p-0.5 text-xs dark:border-[#262b28]" role="group" aria-label="Switch layout view">
+      <button
+        type="button"
+        data-spark-view="timeline"
+        class="rounded-md bg-[#265445] px-2.5 py-1 font-medium text-white dark:bg-[#6ca68e] dark:text-[#101211] cursor-pointer"
+      >
+        Timeline
+      </button>
+      <button
+        type="button"
+        data-spark-view="grid"
+        class="rounded-md px-2.5 py-1 font-medium text-[#666660] hover:text-[#111111] dark:text-[#8f918b] dark:hover:text-[#ecece8] cursor-pointer"
+      >
+        Grid
+      </button>
+    </div>
+  </div>
+
+  <!-- Sparks Container (Defaults to Timeline View) -->
+  <div
+    id="sparks-container"
+    data-view="timeline"
+    class="mt-10 relative pl-6 border-l border-[#e5e5e0] space-y-10 dark:border-[#252927]"
+  >
+    {sparks.map((spark) => (
+      <article
+        data-spark-card
+        data-category={spark.data.category}
+        class="relative pb-2"
+      >
+        <!-- Minimal timeline node -->
+        <span
+          data-timeline-dot
+          class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#265445] bg-white dark:border-[#6ca68e] dark:bg-[#101211]"
+          aria-hidden="true"
+        ></span>
+
+        <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#666660] dark:text-[#8f918b]">
+          <span class="text-[#265445] dark:text-[#6ca68e]">{spark.data.category}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime={spark.data.date.toISOString()}>
+            {formatDate(spark.data.date)}
+          </time>
+        </div>
+
+        <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-[#111111] dark:text-[#ecece8]">
+          <a href={withBase(`sparks/${spark.id}`)} class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">
+            {spark.data.title}
+          </a>
+        </h2>
+
+        <p class="mt-2 text-[15px] leading-relaxed text-[#444440] dark:text-[#b8bab3]">
+          {spark.data.summary}
+        </p>
+
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            {spark.data.tags.map((tag) => (
+              <span class="font-mono text-[11px] text-[#777770] dark:text-[#888a84]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+
+          <a
+            href={withBase(`sparks/${spark.id}`)}
+            class="text-xs font-medium text-[#265445] underline decoration-[#265445]/40 underline-offset-4 hover:decoration-[#265445] dark:text-[#6ca68e]"
+          >
+            Read note →
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <p id="sparks-empty" class="hidden mt-10 text-center text-sm text-[#666660]">
+    No sparks in this category yet.
+  </p>
+
+  <script is:inline>
+    (() => {
+      const filterBtns = Array.from(document.querySelectorAll('[data-spark-filter]'));
+      const viewBtns = Array.from(document.querySelectorAll('[data-spark-view]'));
+      const container = document.getElementById('sparks-container');
+      const cards = Array.from(document.querySelectorAll('[data-spark-card]'));
+      const dots = Array.from(document.querySelectorAll('[data-timeline-dot]'));
+      const emptyMsg = document.getElementById('sparks-empty');
+
+      const activeFilter = ['font-medium', 'text-[#265445]', 'border-b', 'border-[#265445]', 'dark:text-[#6ca68e]', 'dark:border-[#6ca68e]'];
+      const inactiveFilter = ['text-[#666660]', 'hover:text-[#111111]', 'dark:text-[#8f918b]', 'dark:hover:text-[#ecece8]'];
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-spark-filter') || 'All';
+          filterBtns.forEach((b) => {
+            const on = b === btn;
+            b.classList.remove(...activeFilter, ...inactiveFilter);
+            b.classList.add(...(on ? activeFilter : inactiveFilter));
+          });
+
+          let visibleCount = 0;
+          cards.forEach((card) => {
+            const cat = card.getAttribute('data-category');
+            const show = selected === 'All' || cat === selected;
+            card.classList.toggle('hidden', !show);
+            if (show) visibleCount += 1;
+          });
+          emptyMsg?.classList.toggle('hidden', visibleCount > 0);
+        });
+      });
+
+      const activeView = ['bg-[#265445]', 'text-white', 'dark:bg-[#6ca68e]', 'dark:text-[#101211]'];
+      const inactiveView = ['text-[#666660]', 'hover:text-[#111111]', 'dark:text-[#8f918b]', 'dark:hover:text-[#ecece8]'];
+
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-spark-view') || 'timeline';
+          viewBtns.forEach((b) => {
+            const on = b === btn;
+            b.classList.remove(...activeView, ...inactiveView);
+            b.classList.add(...(on ? activeView : inactiveView));
+          });
+
+          if (!container) return;
+          if (mode === 'grid') {
+            container.className = 'mt-10 grid grid-cols-1 gap-8 md:grid-cols-2';
+            cards.forEach((c) => {
+              c.className = 'border-t border-[#ecece8] pt-5 dark:border-[#222624]';
+            });
+            dots.forEach((d) => d.classList.add('hidden'));
+          } else {
+            container.className = 'mt-10 relative pl-6 border-l border-[#e5e5e0] space-y-10 dark:border-[#252927]';
+            cards.forEach((c) => {
+              c.className = 'relative pb-2';
+            });
+            dots.forEach((d) => d.classList.remove('hidden'));
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

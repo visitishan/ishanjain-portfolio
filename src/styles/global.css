@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-[#ffffff] text-[#111111] dark:bg-[#101211] dark:text-[#ecece8] transition-colors duration-200;
+  }
+
+  ::selection {
+    @apply bg-[#265445]/15 text-[#1a3a2f] dark:bg-[#6ca68e]/25 dark:text-[#ecece8];
+  }
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/* Editorial card / container without heavy borders */
+.editorial-panel {
+  @apply border-t border-[#e5e5e0] pt-6 dark:border-[#252927];
+}
+
+/* Markdown article typography */
+.prose-custom {
+  @apply text-[#333330] dark:text-[#c9cac4] leading-relaxed;
+}
+.prose-custom h2 {
+  @apply text-xl font-semibold text-[#111111] dark:text-[#ecece8] mt-8 mb-3 tracking-tight;
+}
+.prose-custom h3 {
+  @apply text-lg font-semibold text-[#111111] dark:text-[#ecece8] mt-6 mb-2;
+}
+.prose-custom p {
+  @apply mb-4;
+}
+.prose-custom ul {
+  @apply list-disc pl-5 mb-4 space-y-1.5;
+}
+.prose-custom ol {
+  @apply list-decimal pl-5 mb-4 space-y-1.5;
+}
+.prose-custom a {
+  @apply text-[#265445] dark:text-[#6ca68e] underline underline-offset-4 hover:opacity-80;
+}
+.prose-custom code {
+  @apply font-mono text-[0.875em] px-1.5 py-0.5 rounded bg-[#f4f4f1] dark:bg-[#1a1e1c] text-[#265445] dark:text-[#84bca5];
+}
+.prose-custom pre {
+  @apply font-mono text-sm p-4 rounded-lg bg-[#141715] text-[#ecece8] overflow-x-auto mb-5 border border-[#252927];
+}
+.prose-custom pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.prose-custom blockquote {
+  @apply border-l-2 border-[#265445] dark:border-[#6ca68e] pl-4 italic text-[#555550] dark:text-[#9a9b95] my-4;
+}
+
+/* Print optimization for Resume */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

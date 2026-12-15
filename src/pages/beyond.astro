@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { withBase } from '../utils/url';
+
+const items = (await getCollection('beyond')).sort((a, b) => a.data.order - b.data.order);
+const renderedItems = await Promise.all(
+  items.map(async (item) => {
+    const { Content } = await render(item);
+    return { ...item, Content };
+  }),
+);
+---
+
+<BaseLayout
+  title="Beyond Engineering — Ishan Jain"
+  description="Photography, travel, automobiles, and curiosities outside data and AI engineering."
+>
+  <header class="max-w-2xl pb-8 border-b border-[#ecece8] dark:border-[#222624]">
+    <span class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">Beyond Engineering</span>
+    <h1 class="mt-2 font-display text-4xl sm:text-5xl tracking-tight text-[#111111] dark:text-[#ecece8]">
+      Curiosities Outside Code
+    </h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-[#555550] dark:text-[#9a9b95]">
+      Photography, travel, automobiles, and weekend rabbit holes — the interests that keep engineering creative.
+    </p>
+  </header>
+
+  <section class="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2">
+    {renderedItems.map(({ data, Content }, idx) => (
+      <article class="border-t border-[#ecece8] pt-6 dark:border-[#222624]">
+        <span class="font-mono text-[11px] uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">
+          {data.theme}
+        </span>
+        <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-[#111111] dark:text-[#ecece8]">
+          {data.title}
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#555550] dark:text-[#9a9b95]">{data.summary}</p>
+
+        {data.image && (
+          <figure class="my-6 flex flex-col items-center">
+            <div
+              class:list={[
+                'rounded-[2px] bg-white p-2.5 pb-6 shadow-[0_10px_28px_rgba(0,0,0,0.1)] ring-1 ring-[#e5e5e0] transition-transform duration-300 hover:rotate-0 dark:ring-[#2d322f]',
+                idx % 2 === 0 ? '-rotate-2' : 'rotate-2',
+              ]}
+            >
+              <img
+                src={withBase(data.image)}
+                alt={data.caption || data.title}
+                class="max-h-60 w-auto object-cover"
+              />
+              {data.caption && (
+                <figcaption class="mt-2.5 text-center font-mono text-[11px] text-[#555550]">
+                  {data.caption}
+                </figcaption>
+              )}
+            </div>
+          </figure>
+        )}
+
+        <div class="mt-3 prose-custom text-sm">
+          <Content />
+        </div>
+      </article>
+    ))}
+  </section>
+</BaseLayout>

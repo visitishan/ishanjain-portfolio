@@ -1,0 +1,105 @@
+---
+import { withBase } from '../utils/url';
+
+const commands = [
+  { label: 'Home', hint: 'Overview', href: withBase(''), group: 'Page' },
+  { label: 'Projects', hint: 'AI, Data & Open Source work', href: withBase('projects'), group: 'Page' },
+  { label: 'Sparks', hint: 'Ideas, milestones & writings', href: withBase('sparks'), group: 'Page' },
+  { label: 'Beyond Engineering', hint: 'Photography, travel & curiosities', href: withBase('beyond'), group: 'Page' },
+  { label: 'Resume & PDF', hint: 'Interactive CV + live PDF download', href: withBase('resume'), group: 'Page' },
+  { label: 'GitHub (@visitishan)', hint: 'github.com/visitishan', href: 'https://github.com/visitishan', group: 'Link', external: true },
+  { label: 'LinkedIn', hint: 'linkedin.com/in/visitishan', href: 'https://www.linkedin.com/in/visitishan', group: 'Link', external: true },
+  { label: 'Email', hint: 'visitishan@gmail.com', href: 'mailto:visitishan@gmail.com', group: 'Link', external: true },
+];
+---
+
+<div
+  id="cmd-palette"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Quick navigation"
+  class="no-print fixed inset-0 z-50 hidden items-start justify-center bg-black/40 p-4 pt-[14vh] backdrop-blur-xs"
+>
+  <div class="w-full max-w-md overflow-hidden rounded-xl border border-[#e5e5e0] bg-white shadow-xl dark:border-[#282d2a] dark:bg-[#151816]">
+    <div class="flex items-center gap-3 border-b border-[#ecece8] px-4 py-3 dark:border-[#252927]">
+      <svg class="h-4 w-4 text-[#888882]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        id="cmd-input"
+        type="text"
+        placeholder="Jump to..."
+        class="w-full bg-transparent text-sm text-[#111111] placeholder:text-[#888882] focus:outline-none dark:text-[#ecece8]"
+      />
+      <kbd class="rounded border border-[#e5e5e0] px-1.5 py-0.5 font-mono text-[10px] text-[#888882] dark:border-[#2e3330]">ESC</kbd>
+    </div>
+
+    <ul id="cmd-list" class="max-h-72 overflow-y-auto p-2 space-y-0.5">
+      {commands.map((item) => (
+        <li data-cmd-item data-search={`${item.label} ${item.hint}`.toLowerCase()}>
+          <a
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+            class="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors hover:bg-[#f4f4f1] dark:hover:bg-[#1f2421]"
+          >
+            <div>
+              <div class="font-medium text-[#111111] dark:text-[#ecece8]">{item.label}</div>
+              <div class="text-xs text-[#666666] dark:text-[#9a9b95]">{item.hint}</div>
+            </div>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-[#888882]">{item.group}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const palette = document.getElementById('cmd-palette');
+    const input = document.getElementById('cmd-input');
+    const items = Array.from(document.querySelectorAll('[data-cmd-item]'));
+
+    function openPalette() {
+      palette?.classList.remove('hidden');
+      palette?.classList.add('flex');
+      if (input) {
+        input.value = '';
+        filterItems('');
+        setTimeout(() => input.focus(), 10);
+      }
+    }
+
+    function closePalette() {
+      palette?.classList.add('hidden');
+      palette?.classList.remove('flex');
+    }
+
+    function filterItems(query) {
+      const q = query.trim().toLowerCase();
+      items.forEach((el) => {
+        const text = el.getAttribute('data-search') || '';
+        el.classList.toggle('hidden', q !== '' && !text.includes(q));
+      });
+    }
+
+    palette?.addEventListener('click', (e) => {
+      if (e.target === palette) closePalette();
+    });
+
+    input?.addEventListener('input', (e) => {
+      filterItems(e.target.value || '');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (palette?.classList.contains('hidden')) openPalette();
+        else closePalette();
+      } else if (e.key === 'Escape' && !palette?.classList.contains('hidden')) {
+        closePalette();
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,23 @@
+---
+import { withBase } from '../utils/url';
+const year = new Date().getFullYear();
+---
+
+<footer class="no-print border-t border-[#ecece8] dark:border-[#222624] mt-16">
+  <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-5 py-7 text-xs text-[#666666] sm:flex-row sm:px-8 dark:text-[#8f918b]">
+    <div>
+      <span>© {year} Ishan Jain</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-5">
+      <a href={withBase('projects')} class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">Projects</a>
+      <a href={withBase('sparks')} class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">Sparks</a>
+      <a href={withBase('beyond')} class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">Beyond</a>
+      <a href={withBase('resume')} class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">Resume</a>
+      <span class="text-[#d4d4ce] dark:text-[#2e3330]">·</span>
+      <a href="https://github.com/visitishan" target="_blank" rel="noopener noreferrer" class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">GitHub</a>
+      <a href="https://www.linkedin.com/in/visitishan" target="_blank" rel="noopener noreferrer" class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">LinkedIn</a>
+      <a href="mailto:visitishan@gmail.com" class="hover:text-[#265445] dark:hover:text-[#6ca68e] transition-colors">Email</a>
+    </div>
+  </div>
+</footer>

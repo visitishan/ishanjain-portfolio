@@ -1,0 +1,130 @@
+---
+import { withBase } from '../utils/url';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { label: 'Home', href: withBase('') },
+  { label: 'Projects', href: withBase('projects') },
+  { label: 'Sparks', href: withBase('sparks') },
+  { label: 'Beyond', href: withBase('beyond') },
+  { label: 'Resume', href: withBase('resume') },
+];
+
+function isActive(href: string, current: string): boolean {
+  const cleanHref = href.replace(/\/+$/, '') || '/';
+  const cleanCurrent = current.replace(/\/+$/, '') || '/';
+  if (cleanHref === withBase('').replace(/\/+$/, '') || cleanHref === '/') {
+    return cleanCurrent === cleanHref;
+  }
+  return cleanCurrent === cleanHref || cleanCurrent.startsWith(`${cleanHref}/`);
+}
+---
+
+<header class="no-print sticky top-0 z-40 border-b border-[#ecece8] bg-white/90 backdrop-blur-md dark:border-[#222624] dark:bg-[#101211]/90">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-8">
+    <a
+      href={withBase('')}
+      class="font-display text-2xl tracking-tight text-[#111111] transition-opacity hover:opacity-75 dark:text-[#ecece8]"
+    >
+      Ishan Jain
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7">
+      {navItems.map((item) => {
+        const active = isActive(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'text-sm transition-colors pb-0.5',
+              active
+                ? 'font-medium text-[#265445] border-b border-[#265445] dark:text-[#6ca68e] dark:border-[#6ca68e]'
+                : 'text-[#666666] hover:text-[#111111] dark:text-[#9a9b95] dark:hover:text-[#ecece8]',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Minimal Actions: Theme Toggle + Mobile Menu -->
+    <div class="flex items-center gap-2">
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle dark mode"
+        title="Switch theme"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#666666] transition-colors hover:bg-[#f4f4f1] hover:text-[#111111] dark:text-[#9a9b95] dark:hover:bg-[#1c201e] dark:hover:text-[#ecece8] cursor-pointer"
+      >
+        <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#444444] md:hidden hover:bg-[#f4f4f1] dark:text-[#c9cac4] dark:hover:bg-[#1c201e] cursor-pointer"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <line x1="4" x2="20" y1="7" y2="7" /><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="17" y2="17" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav id="mobile-menu" aria-label="Mobile navigation" class="hidden border-t border-[#ecece8] bg-white px-5 py-3 md:hidden dark:border-[#222624] dark:bg-[#101211]">
+    <div class="flex flex-col gap-1">
+      {navItems.map((item) => {
+        const active = isActive(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'py-2 text-sm transition-colors',
+              active
+                ? 'font-medium text-[#265445] dark:text-[#6ca68e]'
+                : 'text-[#555555] hover:text-[#111111] dark:text-[#9a9b95] dark:hover:text-[#ecece8]',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </div>
+  </nav>
+</header>
+
+<script is:inline>
+  (() => {
+    const toggle = document.getElementById('theme-toggle');
+    toggle?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    });
+
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileBtn?.addEventListener('click', () => {
+      const expanded = mobileBtn.getAttribute('aria-expanded') === 'true';
+      mobileBtn.setAttribute('aria-expanded', String(!expanded));
+      mobileMenu?.classList.toggle('hidden');
+    });
+  })();
+</script>

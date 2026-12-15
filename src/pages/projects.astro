@@ -1,0 +1,166 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const renderedProjects = await Promise.all(
+  projects.map(async (project) => {
+    const { Content } = await render(project);
+    return { ...project, Content };
+  }),
+);
+
+const categories = ['All', 'AI & LLMs', 'Data Engineering', 'Open Source', 'Archive'] as const;
+---
+
+<BaseLayout
+  title="Projects — Ishan Jain"
+  description="Data platforms, applied AI/LLM systems, and open-source engineering projects by Ishan Jain."
+>
+  <header class="max-w-2xl pb-8 border-b border-[#ecece8] dark:border-[#222624]">
+    <span class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">Work &amp; Open Source</span>
+    <h1 class="mt-2 font-display text-4xl sm:text-5xl tracking-tight text-[#111111] dark:text-[#ecece8]">
+      Projects &amp; Case Studies
+    </h1>
+    <p class="mt-3 text-[15px] leading-relaxed text-[#555550] dark:text-[#9a9b95]">
+      Production data architectures, applied AI/ML pipelines, and open-source utilities built over 9+ years.
+    </p>
+  </header>
+
+  <!-- Minimal Category Filter Tabs -->
+  <div class="mt-6 flex flex-wrap items-center gap-5 text-sm" role="group" aria-label="Filter projects by category">
+    {categories.map((cat, index) => (
+      <button
+        type="button"
+        data-proj-filter={cat}
+        class:list={[
+          'pb-1 transition-colors cursor-pointer',
+          index === 0
+            ? 'font-medium text-[#265445] border-b border-[#265445] dark:text-[#6ca68e] dark:border-[#6ca68e]'
+            : 'text-[#666660] hover:text-[#111111] dark:text-[#8f918b] dark:hover:text-[#ecece8]',
+        ]}
+      >
+        {cat}
+      </button>
+    ))}
+  </div>
+
+  <!-- Editorial Case Study List -->
+  <div class="mt-6 divide-y divide-[#ecece8] dark:divide-[#222624]">
+    {renderedProjects.map(({ data, Content }) => (
+      <article data-proj-card data-category={data.category} class="py-8 first:pt-4">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#666660] dark:text-[#8f918b]">
+              <span class="text-[#265445] dark:text-[#6ca68e]">{data.category}</span>
+              <span aria-hidden="true">·</span>
+              <span>{data.year}</span>
+            </div>
+            <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-[#111111] dark:text-[#ecece8]">
+              {data.title}
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-4 text-xs font-medium">
+            {data.repoUrl && (
+              <a
+                href={data.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[#265445] underline decoration-[#265445]/40 underline-offset-4 hover:decoration-[#265445] dark:text-[#6ca68e] dark:decoration-[#6ca68e]/40"
+              >
+                GitHub ↗
+              </a>
+            )}
+            {data.liveUrl && (
+              <a
+                href={data.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[#265445] underline decoration-[#265445]/40 underline-offset-4 hover:decoration-[#265445] dark:text-[#6ca68e] dark:decoration-[#6ca68e]/40"
+              >
+                Live ↗
+              </a>
+            )}
+          </div>
+        </div>
+
+        <p class="mt-3 text-[15px] leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.summary}</p>
+
+        {(data.problem || data.architecture || data.impact) && (
+          <div class="mt-5 grid grid-cols-1 gap-5 border-l-2 border-[#e5e5e0] pl-4 text-xs sm:grid-cols-3 dark:border-[#2a2f2c]">
+            {data.problem && (
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Problem</div>
+                <p class="mt-1 leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.problem}</p>
+              </div>
+            )}
+            {data.architecture && (
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Approach</div>
+                <p class="mt-1 leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.architecture}</p>
+              </div>
+            )}
+            {data.impact && (
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Outcome</div>
+                <p class="mt-1 leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.impact}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div class="mt-4 prose-custom text-sm">
+          <Content />
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          {data.stack.map((tech) => (
+            <span class="rounded border border-[#e5e5e0] px-2 py-0.5 font-mono text-[11px] text-[#555550] dark:border-[#262b28] dark:text-[#9a9b95]">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <div class="mt-10 border-t border-[#ecece8] pt-8 text-sm text-[#666660] dark:border-[#222624] dark:text-[#8f918b]">
+    More experiments &amp; repositories on{' '}
+    <a
+      href="https://github.com/visitishan"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="font-medium text-[#265445] underline underline-offset-4 dark:text-[#6ca68e]"
+    >
+      github.com/visitishan ↗
+    </a>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('[data-proj-filter]'));
+      const cards = Array.from(document.querySelectorAll('[data-proj-card]'));
+
+      const activeClasses = ['font-medium', 'text-[#265445]', 'border-b', 'border-[#265445]', 'dark:text-[#6ca68e]', 'dark:border-[#6ca68e]'];
+      const inactiveClasses = ['text-[#666660]', 'hover:text-[#111111]', 'dark:text-[#8f918b]', 'dark:hover:text-[#ecece8]'];
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-proj-filter') || 'All';
+          buttons.forEach((b) => {
+            const isTarget = b === btn;
+            b.classList.remove(...activeClasses, ...inactiveClasses);
+            b.classList.add(...(isTarget ? activeClasses : inactiveClasses));
+          });
+
+          cards.forEach((card) => {
+            const cat = card.getAttribute('data-category');
+            const show = selected === 'All' || cat === selected;
+            card.classList.toggle('hidden', !show);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const sparks = await getCollection('sparks');
+  return sparks.map((spark) => ({
+    params: { id: spark.id },
+    props: { spark },
+  }));
+}
+
+const { spark } = Astro.props;
+const { Content } = await render(spark);
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<BaseLayout title={`${spark.data.title} — Sparks | Ishan Jain`} description={spark.data.summary}>
+  <a
+    href={withBase('sparks')}
+    class="inline-flex items-center gap-1.5 text-xs font-medium text-[#666660] hover:text-[#265445] dark:text-[#8f918b] dark:hover:text-[#6ca68e]"
+  >
+    ← Back to Sparks
+  </a>
+
+  <article class="mt-8 max-w-3xl">
+    <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#666660] dark:text-[#8f918b]">
+      <span class="text-[#265445] dark:text-[#6ca68e]">{spark.data.category}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={spark.data.date.toISOString()}>
+        {formatDate(spark.data.date)}
+      </time>
+    </div>
+
+    <h1 class="mt-3 font-display text-3xl sm:text-4xl tracking-tight text-[#111111] dark:text-[#ecece8]">
+      {spark.data.title}
+    </h1>
+
+    <p class="mt-3 text-base leading-relaxed text-[#555550] dark:text-[#9a9b95]">
+      {spark.data.summary}
+    </p>
+
+    {spark.data.image && (
+      <div class="mt-7 overflow-hidden rounded-lg border border-[#e5e5e0] dark:border-[#252927]">
+        <img
+          src={withBase(spark.data.image)}
+          alt={spark.data.title}
+          class="w-full max-h-96 object-cover"
+        />
+      </div>
+    )}
+
+    {spark.data.images && spark.data.images.length > 0 && (
+      <div class="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {spark.data.images.map((img, i) => (
+          <div class="overflow-hidden rounded-lg border border-[#e5e5e0] dark:border-[#252927]">
+            <img
+              src={withBase(img)}
+              alt={`${spark.data.title} photo ${i + 1}`}
+              class="h-64 w-full object-cover"
+            />
+          </div>
+        ))}
+      </div>
+    )}
+
+    <div class="mt-8 border-t border-[#ecece8] pt-7 dark:border-[#222624] prose-custom">
+      <Content />
+    </div>
+
+    {spark.data.tags.length > 0 && (
+      <div class="mt-8 flex flex-wrap gap-3 border-t border-[#ecece8] pt-5 dark:border-[#222624]">
+        {spark.data.tags.map((tag) => (
+          <span class="font-mono text-xs text-[#777770] dark:text-[#888a84]">
+            #{tag}
+          </span>
+        ))}
+      </div>
+    )}
+  </article>
+</BaseLayout>

@@ -1,0 +1,298 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { resumeData } from '../data/resume';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="Resume — Ishan Jain"
+  description="Interactive resume of Ishan Jain — Tech Lead Data Engineer & AI Builder with live ATS-friendly PDF generation."
+>
+  <!-- Minimal Interactive Controls (hidden on print) -->
+  <div class="no-print mb-10 flex flex-col gap-4 border-b border-[#ecece8] pb-6 sm:flex-row sm:items-center sm:justify-between dark:border-[#222624]">
+    <div class="flex flex-wrap items-center gap-4 text-xs">
+      <div class="inline-flex rounded-lg border border-[#e5e5e0] p-0.5 dark:border-[#262b28]" role="group" aria-label="Resume detail level">
+        <button
+          type="button"
+          data-resume-mode="concise"
+          class="rounded-md bg-[#265445] px-3 py-1.5 font-medium text-white dark:bg-[#6ca68e] dark:text-[#101211] cursor-pointer"
+        >
+          Concise (Core 9 YOE)
+        </button>
+        <button
+          type="button"
+          data-resume-mode="detailed"
+          class="rounded-md px-3 py-1.5 font-medium text-[#666660] hover:text-[#111111] dark:text-[#8f918b] dark:hover:text-[#ecece8] cursor-pointer"
+        >
+          Full History
+        </button>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-[#444440] dark:text-[#b8bab3] cursor-pointer">
+        <input id="toggle-projects" type="checkbox" checked class="accent-[#265445] h-3.5 w-3.5 rounded" />
+        Projects
+      </label>
+
+      <label class="inline-flex items-center gap-2 text-[#444440] dark:text-[#b8bab3] cursor-pointer">
+        <input id="toggle-certs" type="checkbox" checked class="accent-[#265445] h-3.5 w-3.5 rounded" />
+        Honors &amp; Recognition
+      </label>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        id="download-pdf-btn"
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg bg-[#265445] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 dark:bg-[#6ca68e] dark:text-[#101211] cursor-pointer"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+        Download Live PDF
+      </button>
+
+      <button
+        id="print-btn"
+        type="button"
+        class="inline-flex items-center rounded-lg border border-[#e5e5e0] px-3.5 py-2 text-xs font-medium text-[#444440] hover:border-[#265445] hover:text-[#265445] dark:border-[#262b28] dark:text-[#b8bab3] dark:hover:border-[#6ca68e] dark:hover:text-[#6ca68e] cursor-pointer"
+      >
+        Print
+      </button>
+    </div>
+  </div>
+
+  <!-- Clean Paper Resume Sheet -->
+  <div class="max-w-3xl space-y-9">
+    <!-- Header -->
+    <header class="border-b border-[#ecece8] pb-6 dark:border-[#222624]">
+      <h1 class="font-display text-4xl sm:text-5xl tracking-tight text-[#111111] dark:text-[#ecece8]">
+        {resumeData.name}
+      </h1>
+      <p class="mt-2 text-sm font-medium text-[#265445] dark:text-[#6ca68e]">
+        {resumeData.headline}
+      </p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#666660] dark:text-[#8f918b]">
+        <span>{resumeData.location}</span>
+        <span aria-hidden="true">·</span>
+        <a href={`mailto:${resumeData.email}`} class="underline underline-offset-4 hover:text-[#265445] dark:hover:text-[#6ca68e]">
+          {resumeData.email}
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={resumeData.github} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-[#265445] dark:hover:text-[#6ca68e]">
+          github.com/visitishan
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={resumeData.linkedin} target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-[#265445] dark:hover:text-[#6ca68e]">
+          linkedin.com/in/visitishan
+        </a>
+      </div>
+    </header>
+
+    <!-- Summary -->
+    <section>
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">
+        Summary
+      </h2>
+      <p class="mt-3 text-[15px] leading-relaxed text-[#333330] dark:text-[#c9cac4]">
+        {resumeData.summary}
+      </p>
+    </section>
+
+    <!-- Experience -->
+    <section class="border-t border-[#ecece8] pt-7 dark:border-[#222624]">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">
+        Experience
+      </h2>
+      <div class="mt-5 space-y-7">
+        {resumeData.experience.map((exp) => (
+          <div data-early-item={exp.isEarly ? 'true' : 'false'} class={exp.isEarly ? 'hidden' : ''}>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base font-semibold text-[#111111] dark:text-[#ecece8]">
+                {exp.role} <span class="font-normal text-[#666660] dark:text-[#8f918b]">— {exp.company}</span>
+              </h3>
+              <span class="font-mono text-xs text-[#666660] dark:text-[#8f918b]">
+                {exp.period} · {exp.location}
+              </span>
+            </div>
+            <ul class="mt-2.5 list-disc pl-5 space-y-1.5 text-sm leading-relaxed text-[#333330] dark:text-[#c9cac4]">
+              {exp.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            {exp.stack && (
+              <div class="mt-2.5 flex flex-wrap gap-1.5">
+                {exp.stack.map((tech) => (
+                  <span class="rounded border border-[#e5e5e0] px-2 py-0.5 font-mono text-[11px] text-[#555550] dark:border-[#262b28] dark:text-[#9a9b95]">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="border-t border-[#ecece8] pt-7 dark:border-[#222624]">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">
+        Education
+      </h2>
+      <div class="mt-4 space-y-3.5">
+        {resumeData.education.map((edu) => (
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <div class="text-sm font-semibold text-[#111111] dark:text-[#ecece8]">{edu.degree}</div>
+              <div class="text-xs text-[#666660] dark:text-[#8f918b]">{edu.institution}</div>
+            </div>
+            <span class="font-mono text-xs text-[#666660] dark:text-[#8f918b]">{edu.period}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="border-t border-[#ecece8] pt-7 dark:border-[#222624]">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">
+        Technical Skills
+      </h2>
+      <div class="mt-4 space-y-3 text-sm">
+        {resumeData.skills.map((group) => (
+          <div class="flex flex-col gap-1 sm:flex-row sm:gap-4">
+            <span class="min-w-[200px] font-medium text-[#111111] dark:text-[#ecece8]">{group.category}:</span>
+            <span class="text-[#444440] dark:text-[#b8bab3]">{group.items.join(', ')}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Selected Projects -->
+    <section id="resume-projects-section" class="border-t border-[#ecece8] pt-7 dark:border-[#222624]">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">
+        Selected Projects
+      </h2>
+      <div class="mt-4 space-y-3">
+        {resumeData.selectedProjects.map((proj) => (
+          <div class="text-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong class="font-semibold text-[#111111] dark:text-[#ecece8]">{proj.name}</strong>
+              {proj.url && (
+                <a
+                  href={proj.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-xs text-[#265445] underline underline-offset-4 dark:text-[#6ca68e]"
+                >
+                  GitHub ↗
+                </a>
+              )}
+            </div>
+            <p class="mt-0.5 text-[#444440] dark:text-[#b8bab3]">{proj.tagline}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Honors & Recognition -->
+    <section id="resume-certs-section" class="border-t border-[#ecece8] pt-7 dark:border-[#222624]">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-[#265445] dark:text-[#6ca68e]">
+        Honors &amp; Recognition
+      </h2>
+      <ul class="mt-4 list-disc pl-5 space-y-2 text-sm text-[#333330] dark:text-[#c9cac4]">
+        {resumeData.honors.map((honor) => (
+          <li>
+            <span class="font-medium text-[#111111] dark:text-[#ecece8]">{honor.title}</span>
+            {honor.subtitle && (
+              <span class="text-[#666660] dark:text-[#8f918b]"> — {honor.subtitle}</span>
+            )}
+            {honor.documentPath && (
+              <>
+                {' '}
+                <a
+                  href={withBase(honor.documentPath)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-xs text-[#265445] underline underline-offset-4 dark:text-[#6ca68e]"
+                >
+                  View Letter ↗
+                </a>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Languages -->
+    <section class="border-t border-[#ecece8] pt-5 dark:border-[#222624]">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#666660] dark:text-[#8f918b]">
+        <span class="font-mono uppercase tracking-widest">Languages:</span>
+        {resumeData.languages.map((lang) => (
+          <span>{lang}</span>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import { resumeData } from '../data/resume';
+
+    let currentMode: 'concise' | 'detailed' = 'concise';
+
+    const modeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-resume-mode]'));
+    const earlyItems = Array.from(document.querySelectorAll<HTMLElement>('[data-early-item="true"]'));
+    const projectsToggle = document.getElementById('toggle-projects') as HTMLInputElement | null;
+    const certsToggle = document.getElementById('toggle-certs') as HTMLInputElement | null;
+    const projectsSection = document.getElementById('resume-projects-section');
+    const certsSection = document.getElementById('resume-certs-section');
+    const downloadBtn = document.getElementById('download-pdf-btn') as HTMLButtonElement | null;
+    const printBtn = document.getElementById('print-btn');
+
+    const activeCls = ['bg-[#265445]', 'text-white', 'dark:bg-[#6ca68e]', 'dark:text-[#101211]'];
+    const inactiveCls = ['text-[#666660]', 'hover:text-[#111111]', 'dark:text-[#8f918b]', 'dark:hover:text-[#ecece8]'];
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-resume-mode');
+        if (mode !== 'concise' && mode !== 'detailed') return;
+        currentMode = mode;
+
+        modeBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.remove(...activeCls, ...inactiveCls);
+          b.classList.add(...(active ? activeCls : inactiveCls));
+        });
+
+        earlyItems.forEach((el) => {
+          el.classList.toggle('hidden', currentMode === 'concise');
+        });
+      });
+    });
+
+    projectsToggle?.addEventListener('change', () => {
+      projectsSection?.classList.toggle('hidden', !projectsToggle.checked);
+    });
+
+    certsToggle?.addEventListener('change', () => {
+      certsSection?.classList.toggle('hidden', !certsToggle.checked);
+    });
+
+    downloadBtn?.addEventListener('click', async () => {
+      if (downloadBtn) downloadBtn.disabled = true;
+      try {
+        const { generateResumePdf } = await import('../utils/generateResumePdf');
+        generateResumePdf(resumeData, {
+          mode: currentMode,
+          includeProjects: projectsToggle ? projectsToggle.checked : true,
+          includeCerts: certsToggle ? certsToggle.checked : true,
+        });
+      } finally {
+        if (downloadBtn) downloadBtn.disabled = false;
+      }
+    });
+
+    printBtn?.addEventListener('click', () => {
+      window.print();
+    });
+  </script>
+</BaseLayout>
