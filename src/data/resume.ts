@@ -197,11 +197,6 @@ export const resumeData: ResumeData = {
       title: 'AIR-3 @ National Science Exhibition',
       subtitle: 'Department of Science & Technology, Govt. of India',
     },
-    {
-      title: 'Microsoft Research India — Letter of Appreciation',
-      subtitle: 'Digital Marketing Intern, Massively Empowered Classroom Program',
-      documentPath: 'documents/mec_letter.pdf',
-    },
   ],
   languages: ['English (Full Professional)', 'Hindi (Native)', 'German (Limited Working)'],
 };
