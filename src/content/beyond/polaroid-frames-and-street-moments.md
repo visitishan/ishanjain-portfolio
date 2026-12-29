@@ -1,10 +1,10 @@
 ---
-title: "Polaroids & Street Frames"
+title: "Hello World !! — Out at Sea"
 theme: "Photography"
-summary: "A nod to the original 2019 homepage — capturing candid frames, quiet streets, and everyday light."
+summary: "Sailing out of Singapore aboard a Disney Cruise ship — watching the skyline fade into open water at sunset."
 image: "/images/polaroid1.png"
-caption: "Frames from the archive"
+caption: "Disney Cruise · Departing Singapore"
 order: 1
 ---
 
-Long before data pipelines and LLMs, picking up a camera taught me to pay attention to composition, patience, and detail. These Polaroid frames were the centerpiece of my very first portfolio in 2019.
+In code, `"Hello World !!"` is always the very first line you write before stepping into something new. Stepping out onto the deck of a Disney Cruise ship after boarding in Singapore felt like the real-world version of that moment — golden-hour sky, endless ocean ahead, and the kind of quiet pause that makes you reach for a camera.

@@ -2,6 +2,8 @@
 title: "Automobiles & Mechanical Curiosity"
 theme: "Automobiles & DIY"
 summary: "From working on automotive data for global brands to getting hands-on with how machines actually run."
+images: ["/images/beyond/apache-rr310-aircraft.jpg"]
+caption: "Two wheels, an airframe, and pure mechanical fascination"
 order: 3
 ---
 
