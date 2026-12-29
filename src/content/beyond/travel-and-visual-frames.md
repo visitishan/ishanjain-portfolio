@@ -1,9 +1,9 @@
 ---
 title: "Travel & Visual Stories"
-theme: "Photography"
+theme: "Travel"
 summary: "Exploring new places with a camera — capturing quiet landscapes, architecture, and moments along the road."
-image: "/images/polaroid2.png"
-caption: "Frames from the road"
+images: ["/images/beyond/khardungla-enfield.jpg", "/images/beyond/singapore-waterfront.jpg"]
+caption: "Khardung La Top & Singapore Waterfront"
 order: 2
 ---
 

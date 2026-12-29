@@ -37,6 +37,27 @@ const renderedItems = await Promise.all(
         </h2>
         <p class="mt-2 text-sm leading-relaxed text-[#555550] dark:text-[#9a9b95]">{data.summary}</p>
 
+        {data.images && data.images.length > 0 && (
+          <figure class="my-6">
+            <div class="grid grid-cols-2 gap-3">
+              {data.images.map((img, i) => (
+                <div class="overflow-hidden rounded-lg border border-[#e5e5e0] dark:border-[#252927]">
+                  <img
+                    src={withBase(img)}
+                    alt={`${data.title} — photo ${i + 1}`}
+                    class="aspect-[3/4] w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+                  />
+                </div>
+              ))}
+            </div>
+            {data.caption && (
+              <figcaption class="mt-3 text-center font-mono text-[11px] text-[#666660] dark:text-[#8f918b]">
+                {data.caption}
+              </figcaption>
+            )}
+          </figure>
+        )}
+
         {data.image && (
           <figure class="my-6 flex flex-col items-center">
             <img

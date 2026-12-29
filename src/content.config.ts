@@ -39,6 +39,7 @@ const beyond = defineCollection({
     theme: z.enum(['Photography', 'Travel', 'Automobiles & DIY', 'Curiosities']),
     summary: z.string(),
     image: z.string().optional(),
+    images: z.array(z.string()).optional(),
     caption: z.string().optional(),
     order: z.number().default(99),
   }),
