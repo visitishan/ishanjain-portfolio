@@ -1,15 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
+import { withBase } from '../utils/url';
+import { categoryStyles } from '../utils/projectColors';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const renderedProjects = await Promise.all(
-  projects.map(async (project) => {
-    const { Content } = await render(project);
-    return { ...project, Content };
-  }),
-);
-
 const categories = ['All', 'AI & LLMs', 'Data Engineering', 'Open Source', 'Archive'] as const;
 ---
 
@@ -45,87 +40,68 @@ const categories = ['All', 'AI & LLMs', 'Data Engineering', 'Open Source', 'Arch
     ))}
   </div>
 
-  <!-- Editorial Case Study List -->
-  <div class="mt-6 divide-y divide-[#ecece8] dark:divide-[#222624]">
-    {renderedProjects.map(({ data, Content }) => (
-      <article data-proj-card data-category={data.category} class="py-8 first:pt-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#666660] dark:text-[#8f918b]">
-              <span class="text-[#265445] dark:text-[#6ca68e]">{data.category}</span>
-              <span aria-hidden="true">·</span>
-              <span>{data.year}</span>
+  <!-- Clean 2-Column Card Grid -->
+  <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+    {projects.map((project) => (
+      <article
+        data-proj-card
+        data-category={project.data.category}
+        class="group flex flex-col justify-between rounded-xl border border-[#e5e5e0] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#265445]/50 hover:shadow-[0_12px_30px_rgba(0,0,0,0.06)] dark:border-[#252927] dark:bg-[#141715] dark:hover:border-[#6ca68e]/50 dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.3)]"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-3 font-mono text-[11px] text-[#666660] dark:text-[#8f918b]">
+            <div class="flex items-center gap-2">
+              <span class:list={['inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-medium', categoryStyles[project.data.category].badge]}>
+                <span class:list={['h-1.5 w-1.5 rounded-full', categoryStyles[project.data.category].dot]} aria-hidden="true"></span>
+                {project.data.category}
+              </span>
+              <span>{project.data.year}</span>
             </div>
-            <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-[#111111] dark:text-[#ecece8]">
-              {data.title}
-            </h2>
-          </div>
 
-          <div class="flex items-center gap-4 text-xs font-medium">
-            {data.repoUrl && (
+            {project.data.repoUrl && (
               <a
-                href={data.repoUrl}
+                href={project.data.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[#265445] underline decoration-[#265445]/40 underline-offset-4 hover:decoration-[#265445] dark:text-[#6ca68e] dark:decoration-[#6ca68e]/40"
+                class="text-[#666660] transition-colors hover:text-[#265445] dark:text-[#8f918b] dark:hover:text-[#6ca68e]"
               >
                 GitHub ↗
               </a>
             )}
-            {data.liveUrl && (
-              <a
-                href={data.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-[#265445] underline decoration-[#265445]/40 underline-offset-4 hover:decoration-[#265445] dark:text-[#6ca68e] dark:decoration-[#6ca68e]/40"
-              >
-                Live ↗
-              </a>
-            )}
           </div>
+
+          <h2 class="mt-4 text-lg font-semibold tracking-tight text-[#111111] transition-colors group-hover:text-[#265445] dark:text-[#ecece8] dark:group-hover:text-[#6ca68e]">
+            <a href={withBase(`projects/${project.id}`)}>
+              {project.data.title}
+            </a>
+          </h2>
+
+          <p class="mt-2.5 text-sm leading-relaxed text-[#555550] dark:text-[#b0b2ab]">
+            {project.data.summary}
+          </p>
         </div>
 
-        <p class="mt-3 text-[15px] leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.summary}</p>
-
-        {(data.problem || data.architecture || data.impact) && (
-          <div class="mt-5 grid grid-cols-1 gap-5 border-l-2 border-[#e5e5e0] pl-4 text-xs sm:grid-cols-3 dark:border-[#2a2f2c]">
-            {data.problem && (
-              <div>
-                <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Problem</div>
-                <p class="mt-1 leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.problem}</p>
-              </div>
-            )}
-            {data.architecture && (
-              <div>
-                <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Approach</div>
-                <p class="mt-1 leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.architecture}</p>
-              </div>
-            )}
-            {data.impact && (
-              <div>
-                <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Outcome</div>
-                <p class="mt-1 leading-relaxed text-[#444440] dark:text-[#b8bab3]">{data.impact}</p>
-              </div>
-            )}
+        <div class="mt-6 flex items-end justify-between gap-4 border-t border-[#f0f0ec] pt-4 dark:border-[#222624]">
+          <div class="flex flex-wrap gap-1.5">
+            {project.data.stack.slice(0, 3).map((tech) => (
+              <span class="rounded border border-[#e5e5e0] px-2 py-0.5 font-mono text-[10px] text-[#666660] dark:border-[#262b28] dark:text-[#9a9b95]">
+                {tech}
+              </span>
+            ))}
           </div>
-        )}
 
-        <div class="mt-4 prose-custom text-sm">
-          <Content />
-        </div>
-
-        <div class="mt-4 flex flex-wrap gap-2">
-          {data.stack.map((tech) => (
-            <span class="rounded border border-[#e5e5e0] px-2 py-0.5 font-mono text-[11px] text-[#555550] dark:border-[#262b28] dark:text-[#9a9b95]">
-              {tech}
-            </span>
-          ))}
+          <a
+            href={withBase(`projects/${project.id}`)}
+            class="shrink-0 text-xs font-medium text-[#265445] underline decoration-[#265445]/35 underline-offset-4 transition-colors hover:decoration-[#265445] dark:text-[#6ca68e] dark:decoration-[#6ca68e]/35"
+          >
+            Case study →
+          </a>
         </div>
       </article>
     ))}
   </div>
 
-  <div class="mt-10 border-t border-[#ecece8] pt-8 text-sm text-[#666660] dark:border-[#222624] dark:text-[#8f918b]">
+  <div class="mt-12 border-t border-[#ecece8] pt-8 text-sm text-[#666660] dark:border-[#222624] dark:text-[#8f918b]">
     More experiments &amp; repositories on{' '}
     <a
       href="https://github.com/visitishan"

@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { withBase } from '../../utils/url';
+import { categoryStyles } from '../../utils/projectColors';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={`${project.data.title} — Projects | Ishan Jain`} description={project.data.summary}>
+  <a
+    href={withBase('projects')}
+    class="inline-flex items-center gap-1.5 text-xs font-medium text-[#666660] hover:text-[#265445] dark:text-[#8f918b] dark:hover:text-[#6ca68e]"
+  >
+    ← Back to Projects
+  </a>
+
+  <article class="mt-8 max-w-3xl">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5 font-mono text-xs text-[#666660] dark:text-[#8f918b]">
+        <span class:list={['inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-medium', categoryStyles[project.data.category].badge]}>
+          <span class:list={['h-1.5 w-1.5 rounded-full', categoryStyles[project.data.category].dot]} aria-hidden="true"></span>
+          {project.data.category}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{project.data.year}</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs font-medium">
+        {project.data.repoUrl && (
+          <a
+            href={project.data.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#265445] underline decoration-[#265445]/40 underline-offset-4 hover:decoration-[#265445] dark:text-[#6ca68e]"
+          >
+            View on GitHub ↗
+          </a>
+        )}
+        {project.data.liveUrl && (
+          <a
+            href={project.data.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[#265445] underline decoration-[#265445]/40 underline-offset-4 hover:decoration-[#265445] dark:text-[#6ca68e]"
+          >
+            Live Demo ↗
+          </a>
+        )}
+      </div>
+    </div>
+
+    <h1 class="mt-4 font-display text-3xl sm:text-4xl tracking-tight text-[#111111] dark:text-[#ecece8]">
+      {project.data.title}
+    </h1>
+
+    <p class="mt-3 text-base leading-relaxed text-[#555550] dark:text-[#9a9b95]">
+      {project.data.summary}
+    </p>
+
+    {(project.data.problem || project.data.architecture || project.data.impact) && (
+      <div class="mt-8 grid grid-cols-1 gap-5 rounded-xl border border-[#e5e5e0] bg-[#fafaf8] p-5 text-xs sm:grid-cols-3 dark:border-[#252927] dark:bg-[#141715]">
+        {project.data.problem && (
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Problem</div>
+            <p class="mt-1.5 leading-relaxed text-[#333330] dark:text-[#c9cac4]">{project.data.problem}</p>
+          </div>
+        )}
+        {project.data.architecture && (
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Approach</div>
+            <p class="mt-1.5 leading-relaxed text-[#333330] dark:text-[#c9cac4]">{project.data.architecture}</p>
+          </div>
+        )}
+        {project.data.impact && (
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-widest text-[#888882]">Outcome</div>
+            <p class="mt-1.5 leading-relaxed text-[#333330] dark:text-[#c9cac4]">{project.data.impact}</p>
+          </div>
+        )}
+      </div>
+    )}
+
+    <div class="mt-8 border-t border-[#ecece8] pt-7 dark:border-[#222624] prose-custom">
+      <Content />
+    </div>
+
+    <div class="mt-8 flex flex-wrap gap-2 border-t border-[#ecece8] pt-5 dark:border-[#222624]">
+      {project.data.stack.map((tech) => (
+        <span class="rounded border border-[#e5e5e0] px-2.5 py-1 font-mono text-xs text-[#555550] dark:border-[#262b28] dark:text-[#9a9b95]">
+          {tech}
+        </span>
+      ))}
+    </div>
+  </article>
+</BaseLayout>
